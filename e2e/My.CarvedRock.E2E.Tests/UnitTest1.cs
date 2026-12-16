@@ -5,23 +5,15 @@
 public class Tests : PageTest
 {
     [Test]
-    public async Task HomepageHasPlaywrightInTitleAndGetStartedLinkLinkingtoTheIntroPage()
+    public async Task HomePageHasCorrectContent()
     {
-        await Page.GotoAsync("https://playwright.dev");
+        await Page.GotoAsync("https://localhost:7224");
+        await Page.ScreenshotAsync(new () { Path = "screenshot.png" });
 
         // Expect a title "to contain" a substring.
-        await Expect(Page).ToHaveTitleAsync(new Regex("Playwright"));
+        await Expect(Page).ToHaveTitleAsync("Carved Rock Fitness");
 
-        // create a locator
-        var getStarted = Page.Locator("text=Get Started");
-
-        // Expect an attribute "to be strictly equal" to the value.
-        await Expect(getStarted).ToHaveAttributeAsync("href", "/docs/intro");
-
-        // Click the get started link.
-        await getStarted.ClickAsync();
-
-        // Expects the URL to contain intro.
-        await Expect(Page).ToHaveURLAsync(new Regex(".*intro"));
+        await Expect(Page.GetByText("GET A GRIP")).ToBeVisibleAsync();
+        
     }
 }
