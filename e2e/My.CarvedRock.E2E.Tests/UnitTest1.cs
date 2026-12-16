@@ -29,6 +29,7 @@ public class Tests : PageTest
         await Page.GotoAsync("https://localhost:7224/");
         await Page.GetByRole(AriaRole.Link, new() { Name = "Footwear" }).ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Cell, new() { Name = "Trailblazer Trailblazer" })).ToBeVisibleAsync();
+        await Expect(Page.GetByAltText("Trailblazer")).ToBeVisibleAsync();
 
         var btn1 = Page.Locator("#add-btn-1");
         await Expect(btn1).ToBeVisibleAsync();
