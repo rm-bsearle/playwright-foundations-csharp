@@ -37,4 +37,32 @@ public class Tests : PageTest
         
         await Expect(Page.Locator("#carvedrockcart")).ToContainTextAsync("Cart (1)");
     }
+
+    [Test]
+    public async Task AddItemsToCartAndVerifyContents()
+    {
+        await Page.GotoAsync("https://localhost:7224/Listing?cat=boots");
+        await Page.GetByTestId("Coastliner").GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
+        await Page.GetByTestId("Coastliner").GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
+        await Page.GetByTestId("Woodsman").GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Kayaks" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { NameString = "Cart" }).ClickAsync();
+        await Page.GetByPlaceholder("Username").FillAsync("bob");
+        await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        await Page.GetByPlaceholder("Password").FillAsync("bob");
+        await Page.GetByPlaceholder("Password").PressAsync("Tab");
+        await Page.GetByLabel("Remember My Login").PressAsync("Tab");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+        
+        // await Expect(Page.Locator("tbody")).ToContainTextAsync("1");
+
+        var table = Page.Locator("table");
+        var coastlinerRow = table.Locator("tr").Filter(new() { HasText = "Coastliner" });
+        await Expect(coastlinerRow).ToBeVisibleAsync();
+        var quantityCell = coastlinerRow.Locator("td").Nth(3);
+        await Expect(quantityCell).ToContainTextAsync("2");
+        
+        await Expect(Page.Locator("#grand-total")).ToContainTextAsync("$564.96");
+    }
 }
