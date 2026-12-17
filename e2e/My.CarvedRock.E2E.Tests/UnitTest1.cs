@@ -75,6 +75,19 @@ public class Tests : PageTest
         await Expect(Page.Locator("#grand-total")).ToContainTextAsync("$564.96");
     }
 
+    [Test]
+    public async Task DelayedContentShowsUp()
+    {
+        await Page.GotoAsync("https://localhost:7224/");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Footwear" }).ClickAsync();
+        await Expect(Page.Locator("#content-with-delay"))
+            .ToContainTextAsync("This content was delayed by 2000 milliseconds",
+                new LocatorAssertionsToContainTextOptions
+                {
+                    Timeout = 4_000,
+                });
+    }
+
     public static User[] Users =
     [
         new("bob", "bob"),
