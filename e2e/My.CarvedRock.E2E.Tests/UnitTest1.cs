@@ -38,21 +38,30 @@ public class Tests : PageTest
         await Expect(Page.Locator("#carvedrockcart")).ToContainTextAsync("Cart (1)");
     }
 
-    [Test]
-    public async Task AddItemsToCartAndVerifyContents()
+    [TestCaseSource(nameof(Users))]
+    public async Task AddItemsToCartAndVerifyContents(User user)
     {
         await Page.GotoAsync("https://localhost:7224/Listing?cat=boots");
-        await Page.GetByTestId("Coastliner").GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
-        await Page.GetByTestId("Coastliner").GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
+        var btn2 = Page.Locator("#add-btn-2");
+        await btn2.ClickAsync();
+        await btn2.ClickAsync();
+        
         await Page.GetByTestId("Woodsman").GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Kayaks" }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { Name = "Add to Cart" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { NameString = "Cart" }).ClickAsync();
-        await Page.GetByPlaceholder("Username").FillAsync("bob");
-        await Page.GetByPlaceholder("Username").PressAsync("Tab");
-        await Page.GetByPlaceholder("Password").FillAsync("bob");
-        await Page.GetByPlaceholder("Password").PressAsync("Tab");
-        await Page.GetByLabel("Remember My Login").PressAsync("Tab");
+        // await Page.GetByPlaceholder("Username").FillAsync("bob");
+        // await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        var usernameField = Page.GetByPlaceholder("Username");
+        await usernameField.FillAsync(user.Username);
+        await usernameField.PressAsync("Tab");
+        
+        // await Page.GetByPlaceholder("Password").PressAsync("Tab");
+        // await Page.GetByLabel("Remember My Login").PressAsync("Tab");
+        var passwordField = Page.GetByPlaceholder("Password");
+        await passwordField.FillAsync(user.Password);
+        await passwordField.PressAsync("Tab");
+        
         await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
         
         // await Expect(Page.Locator("tbody")).ToContainTextAsync("1");
@@ -65,4 +74,12 @@ public class Tests : PageTest
         
         await Expect(Page.Locator("#grand-total")).ToContainTextAsync("$564.96");
     }
+
+    public static User[] Users =
+    [
+        new("bob", "bob"),
+        new("alice", "alice"),
+    ];
+
 }
+    public record User(string Username, string Password);
