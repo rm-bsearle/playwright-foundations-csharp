@@ -71,6 +71,9 @@ public class Tests : PageTest
         await Expect(coastlinerRow).ToBeVisibleAsync();
         var quantityCell = coastlinerRow.Locator("td").Nth(3);
         await Expect(quantityCell).ToContainTextAsync("2");
+
+         var tableRows = table.Locator("tr");
+         await Expect(tableRows).ToHaveCountAsync(6); // three products plus grand total plus header plus buttons in footer
         
         await Expect(Page.Locator("#grand-total")).ToContainTextAsync("$564.96");
     }
