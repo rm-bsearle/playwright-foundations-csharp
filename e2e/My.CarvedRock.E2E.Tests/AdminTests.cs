@@ -91,6 +91,36 @@ public class AdminTests : PageTest
         
         //ALSO BETTER: Find specific row for new product and validate the contents in that row
     }
+
+
+    [Test]
+    public async Task CanDeleteProduct()
+    {
+        await Page.GotoAsync("https://localhost:7224/Admin");
+        await Page.GetByPlaceholder("Username").FillAsync("bob");
+        await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        await Page.GetByPlaceholder("Password").FillAsync("bob");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+
+        void PageDialogEventHandler(object? sender, IDialog dialog)
+        {
+            Console.WriteLine($"Dialog message: {dialog.Message}");
+            dialog.DismissAsync();
+            Page.Dialog -= PageDialogEventHandler;
+        }
+        Page.Dialog += PageDialogEventHandler;
+        
+        var deleteLink = Page.GetByTestId("Coastliner").GetByRole(AriaRole.Link, new() { Name = "Delete" });
+        await deleteLink.ScreenshotAsync(new() { Path = "screenshot-delete-test.png" });
+        await deleteLink.ClickAsync();
+
+        await Expect(Page.GetByLabel("Confirm Delete")).ToContainTextAsync(new Regex("delete.*Coastliner"));
+        
+        await Page.GetByLabel("Confirm Delete").GetByText("Delete", new() { Exact = true }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Congratulations!" })).ToBeVisibleAsync();
+
+        await Expect(Page.GetByRole(AriaRole.Paragraph)) .ToContainTextAsync("You have successfully (not really) deleted the product ID [2]");
+    }
 }
 
 public record Product
