@@ -7,45 +7,73 @@ namespace My.CarvedRock.E2E.Tests;
 [TestFixture]
 public class AdminTests : PageTest
 {
+    private const string AuthenticationStateFilename = "authState.json";
+    private IPage _page = null!;
+    
+    [SetUp]
+    public async Task SetUp()
+    {
+        if (!File.Exists(AuthenticationStateFilename))
+        {
+            await LoginAsAnAdmin();
+        }
+
+        var browserContext = await Browser.NewContextAsync(new BrowserNewContextOptions
+        {
+            StorageStatePath = AuthenticationStateFilename,
+        });
+        _page = await browserContext.NewPageAsync();
+    }
+
+    [OneTimeTearDown] // done after all tests in this class
+    public void OneTimeTearDown()
+    {
+        File.Delete(AuthenticationStateFilename);
+    }
+    
     [Test]
     public async Task AdminIsAvailableForBob()
     {
-        await Page.GotoAsync("https://localhost:7224/");
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Sign in" }).ClickAsync();
-        await Page.GetByPlaceholder("Username").FillAsync("bob");
-        await Page.GetByPlaceholder("Username").PressAsync("Tab");
-        await Page.GetByPlaceholder("Password").FillAsync("bob");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Admin" })).ToBeVisibleAsync();
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Admin" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Create New" })).ToBeVisibleAsync();
+        // await LoginAsAnAdmin();
+        await _page.GotoAsync("https://localhost:7224/");
+        // await Page.GetByRole(AriaRole.Link, new() { Name = "Sign in" }).ClickAsync();
+        // await Page.GetByPlaceholder("Username").FillAsync("bob");
+        // await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        // await Page.GetByPlaceholder("Password").FillAsync("bob");
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+        await Expect(_page.GetByRole(AriaRole.Link, new() { Name = "Admin" })).ToBeVisibleAsync();
+        await _page.GetByRole(AriaRole.Link, new() { Name = "Admin" }).ClickAsync();
+        await Expect(_page.GetByRole(AriaRole.Link, new() { Name = "Create New" })).ToBeVisibleAsync();
     }
 
 
     [Test]
     public async Task ValidationErrorsAppearOnEmptySubmission()
     {
-        await Page.GotoAsync("https://localhost:7224/admin");
-        await Page.GetByPlaceholder("Username").FillAsync("bob");
-        await Page.GetByPlaceholder("Username").PressAsync("Tab");
-        await Page.GetByPlaceholder("Password").FillAsync("bob");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Create New" }).ClickAsync();
+        // await LoginAsAnAdmin();
+        await _page.GotoAsync("https://localhost:7224/admin");
+        // await Page.GetByPlaceholder("Username").FillAsync("bob");
+        // await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        // await Page.GetByPlaceholder("Password").FillAsync("bob");
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+        
+        await _page.GetByRole(AriaRole.Link, new() { Name = "Create New" }).ClickAsync();
 
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
-        await Expect(Page.Locator("form")).ToContainTextAsync("The Name field is required.");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
+        await Expect(_page.Locator("form")).ToContainTextAsync("The Name field is required.");
     }
 
     [Test]
     public async Task CanSubmitNewproductsSucessfully()
     {
-        await Page.GotoAsync("https://localhost:7224/Admin");
-        await Page.GetByPlaceholder("Username").FillAsync("bob");
-        await Page.GetByPlaceholder("Username").PressAsync("Tab");
-        await Page.GetByPlaceholder("Password").FillAsync("bob");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+        // await LoginAsAnAdmin();
+        await _page.GotoAsync("https://localhost:7224/Admin");
+        // await Page.GetByPlaceholder("Username").FillAsync("bob");
+        // await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        // await Page.GetByPlaceholder("Password").FillAsync("bob");
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
         
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Create New" }).ClickAsync();
+        await _page.GetByRole(AriaRole.Link, new() { Name = "Create New" }).ClickAsync();
         
         // Creating new product now
         
@@ -65,29 +93,29 @@ public class AdminTests : PageTest
         var productToCreate = productFaker.Generate(); // (25); if you need to generate many
         
         // check for initial focus??
-        await Page.GetByLabel("Name").ClickAsync();
-        await Page.GetByLabel("Name").FillAsync(productToCreate.Name);
-        await Page.GetByLabel("Category").ClickAsync();
-        await Page.GetByLabel("Category").FillAsync(productToCreate.Category);
-        await Page.GetByLabel("Price").ClickAsync();
-        await Page.GetByLabel("Price").FillAsync($"{productToCreate.Price}");
-        await Page.GetByLabel("Price").PressAsync("Tab");
-        await Page.GetByLabel("Description").FillAsync(productToCreate.Description);
-        await Page.GetByLabel("Description").PressAsync("Tab");
-        await Page.GetByLabel("ImgUrl").FillAsync(productToCreate.ImgUrl);
+        await _page.GetByLabel("Name").ClickAsync();
+        await _page.GetByLabel("Name").FillAsync(productToCreate.Name);
+        await _page.GetByLabel("Category").ClickAsync();
+        await _page.GetByLabel("Category").FillAsync(productToCreate.Category);
+        await _page.GetByLabel("Price").ClickAsync();
+        await _page.GetByLabel("Price").FillAsync($"{productToCreate.Price}");
+        await _page.GetByLabel("Price").PressAsync("Tab");
+        await _page.GetByLabel("Description").FillAsync(productToCreate.Description);
+        await _page.GetByLabel("Description").PressAsync("Tab");
+        await _page.GetByLabel("ImgUrl").FillAsync(productToCreate.ImgUrl);
         
-        await Page.ScreenshotAsync(new() { Path = "screenshot-create-filled-in.png" });
+        await _page.ScreenshotAsync(new() { Path = "screenshot-create-filled-in.png" });
 
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
         
-        await Page.ScreenshotAsync(new() { Path = "screenshot-new-admin-list.png" });
+        await _page.ScreenshotAsync(new() { Path = "screenshot-new-admin-list.png" });
         
-        await Expect(Page.Locator("tbody")).ToContainTextAsync(productToCreate.Name);
-        await Expect(Page.Locator("tbody")).ToContainTextAsync(productToCreate.Description);
-        await Expect(Page.Locator("tbody")).ToContainTextAsync(productToCreate.Category);
-        await Expect(Page.Locator("tbody")).ToContainTextAsync($"{productToCreate.Price}");
+        await Expect(_page.Locator("tbody")).ToContainTextAsync(productToCreate.Name);
+        await Expect(_page.Locator("tbody")).ToContainTextAsync(productToCreate.Description);
+        await Expect(_page.Locator("tbody")).ToContainTextAsync(productToCreate.Category);
+        await Expect(_page.Locator("tbody")).ToContainTextAsync($"{productToCreate.Price}");
         //BETTER:
-        //await Expect(Page.Locator("tbody")).ToContainTextAsync($"{productToCreate.Price:F2}"):
+        //await Expect(_page.Locator("tbody")).ToContainTextAsync($"{productToCreate.Price:F2}"):
         
         //ALSO BETTER: Find specific row for new product and validate the contents in that row
     }
@@ -96,30 +124,49 @@ public class AdminTests : PageTest
     [Test]
     public async Task CanDeleteProduct()
     {
-        await Page.GotoAsync("https://localhost:7224/Admin");
-        await Page.GetByPlaceholder("Username").FillAsync("bob");
-        await Page.GetByPlaceholder("Username").PressAsync("Tab");
-        await Page.GetByPlaceholder("Password").FillAsync("bob");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+        // await LoginAsAnAdmin();
+        await _page.GotoAsync("https://localhost:7224/Admin");
+        // await Page.GetByPlaceholder("Username").FillAsync("bob");
+        // await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        // await Page.GetByPlaceholder("Password").FillAsync("bob");
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
 
         void PageDialogEventHandler(object? sender, IDialog dialog)
         {
             Console.WriteLine($"Dialog message: {dialog.Message}");
             dialog.DismissAsync();
-            Page.Dialog -= PageDialogEventHandler;
+            _page.Dialog -= PageDialogEventHandler;
         }
-        Page.Dialog += PageDialogEventHandler;
+        _page.Dialog += PageDialogEventHandler;
         
-        var deleteLink = Page.GetByTestId("Coastliner").GetByRole(AriaRole.Link, new() { Name = "Delete" });
+        var deleteLink = _page.GetByTestId("Coastliner").GetByRole(AriaRole.Link, new() { Name = "Delete" });
         await deleteLink.ScreenshotAsync(new() { Path = "screenshot-delete-test.png" });
         await deleteLink.ClickAsync();
 
-        await Expect(Page.GetByLabel("Confirm Delete")).ToContainTextAsync(new Regex("delete.*Coastliner"));
+        await Expect(_page.GetByLabel("Confirm Delete")).ToContainTextAsync(new Regex("delete.*Coastliner"));
         
-        await Page.GetByLabel("Confirm Delete").GetByText("Delete", new() { Exact = true }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Congratulations!" })).ToBeVisibleAsync();
+        await _page.GetByLabel("Confirm Delete").GetByText("Delete", new() { Exact = true }).ClickAsync();
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Name = "Congratulations!" })).ToBeVisibleAsync();
 
-        await Expect(Page.GetByRole(AriaRole.Paragraph)) .ToContainTextAsync("You have successfully (not really) deleted the product ID [2]");
+        await Expect(_page.GetByRole(AriaRole.Paragraph)) .ToContainTextAsync("You have successfully (not really) deleted the product ID [2]");
+    }
+
+    private async Task LoginAsAnAdmin()
+    {
+        await Page.GotoAsync("https://localhost:7224/");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Sign in" }).ClickAsync();
+        await Page.GetByPlaceholder("Username").FillAsync("bob");
+        await Page.GetByPlaceholder("Username").PressAsync("Tab");
+        await Page.GetByPlaceholder("Password").FillAsync("bob");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+        
+        Console.WriteLine("Logged in as bob - an admin");
+        
+        // THIS LINE IS IMPORTANT!! -- you need to get BACK to the site in order to
+        // create finish the login and create the cookie that will auth in the CR site.
+        await Expect(Page.Locator("#navbarNav")).ToContainTextAsync("BobSmith@email.com");
+
+        await Page.Context.StorageStateAsync(new() { Path = AuthenticationStateFilename });
     }
 }
 
