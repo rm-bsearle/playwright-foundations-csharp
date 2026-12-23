@@ -25,4 +25,10 @@
         <Using Include="System.Threading.Tasks"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <None Update="boots-mock.json">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
 </Project>
